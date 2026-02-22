@@ -54,3 +54,10 @@ Metrics are available on `/metrics` path. For example: `http://localhost:3000/me
 - Create and migrate database with `npm run migrate dev`
 - Start the development server with `npm run dev`
 - Open http://localhost:3000 in your browser
+
+## How to run
+1. Склонировать репозиторий
+2. Установить зависимости `npm install`
+3. Выполнить сборку `npm run build`
+4. Настроить базу данных и переменные окружения
+5. Запустить сервер `node .next/standalone/server.js`
