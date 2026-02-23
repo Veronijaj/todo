@@ -61,3 +61,56 @@ Metrics are available on `/metrics` path. For example: `http://localhost:3000/me
 3. Выполнить сборку `npm run build`
 4. Настроить базу данных и переменные окружения
 5. Запустить сервер `node .next/standalone/server.js`
+
+## Запуск в Docker Compose
+
+### Файл compose.yml
+
+Используеncz docker-compose.yml для поднятия приложения и базы данных PostgreSQL
+
+---
+
+### Какие сервисы поднимаются
+
+- **todo-app** — само приложение Next.js (образ собирается из текущего Dockerfile).  
+- **todo-db** — база данных PostgreSQL.
+
+---
+
+### Какие порты открываются
+
+- **3001** на хосте → **3000** в контейнере (порт Next.js).  
+- **5432** на хосте → **5432** в контейнере (порт PostgreSQL).
+---
+
+### Команды для запуска
+
+Запустить все сервисы в фоне:
+
+    docker compose up -d
+
+Просмотреть статус:
+
+    docker compose ps
+
+Контейнер должен быть в состоянии Up и healthy (если healthcheck проходит).
+
+---
+
+### Просмотр логов
+
+    docker compose logs -f
+
+---
+
+### Остановка и удаление контейнеров
+
+    docker compose down
+
+---
+
+После запуска приложение доступно на порту 8080.
+
+Проверка:
+
+    curl http://localhost:3001
