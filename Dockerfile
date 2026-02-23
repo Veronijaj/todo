@@ -1,19 +1,39 @@
-FROM node:18.17.1-alpine
+# Используем Node.js 20 (Prisma требует >=20)
+FROM node:20-alpine
 
-WORKDIR /app 
+# Создаем пользователя (без root)
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-COPY package*.json ./ 
+# Рабочая директория
+WORKDIR /app
 
-RUN npm install 
+RUN apk add --no-cache openssl
 
-COPY . . 
+# Копируем package.json
+COPY package*.json ./
 
-RUN npm run build 
+# Устанавливаем зависимости
+RUN npm install
 
-ENV NODE_ENV=production 
+# Копируем проект
+COPY . .
 
-EXPOSE 3000 
+# Генерируем Prisma client
+RUN npx prisma generate
 
-WORKDIR /app/.next/standalone 
+# Собираем Next.js standalone build
+RUN npm run build
 
-CMD ["node", "server.js"]
+# Меняем владельца файлов
+RUN chown -R appuser:appgroup /app
+
+# Переключаемся на пользователя
+USER appuser
+
+# Переходим в standalone директорию
+
+# Открываем порт
+EXPOSE 3000
+
+# Запускаем сервер
+CMD sh -c "npx prisma db push && node .next/standalone/server.js"
