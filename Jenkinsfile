@@ -53,7 +53,7 @@ pipeline {
                 script {
                     // Логинимся в registry (используем HTTP, если registry слушает HTTP)
                     // Если registry требует HTTPS с самоподписанным сертификатом, замени http на https
-                    docker.withRegistry("http://${REGISTRY}", 'registry-credentials') {
+                    docker.withRegistry("https://${REGISTRY}", 'registry-credentials') {
                         docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push()
                         docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push('latest')
                     }
