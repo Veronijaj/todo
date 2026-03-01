@@ -48,8 +48,8 @@ pipeline {
 
         stage('Publish') {
             when {
-                branch 'main' // публикуем только при пуше в main
-            }
+		expression { env.BRANCH_NAME == 'main' }            
+	    }
             steps {
                 script {
                     // Логинимся в registry (используем HTTP, если registry слушает HTTP)
