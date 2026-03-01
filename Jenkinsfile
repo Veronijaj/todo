@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        REGISTRY = '172.17.0.1'
+        REGISTRY = '172.17.0.1:5000'
         IMAGE_NAME = "${REGISTRY}/todo-app"
         // Короткий хеш коммита
         COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
