@@ -31,6 +31,7 @@ pipeline {
         stage('Test') {
             steps {
                 script {
+		    sh 'docker-compose down --volumes --remove-orphans || true'
                     // Поднимаем БД через docker-compose и запускаем тесты в контейнере приложения
                     sh 'docker-compose run --rm app npm test'
                 }
