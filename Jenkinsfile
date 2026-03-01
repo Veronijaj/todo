@@ -47,9 +47,6 @@ pipeline {
         }
 
         stage('Publish') {
-            when {
-		expression { env.BRANCH_NAME == 'main' }            
-	    }
             steps {
                 script {
                     // Логинимся в registry (используем HTTP, если registry слушает HTTP)
