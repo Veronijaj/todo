@@ -4,7 +4,6 @@ pipeline {
     environment {
         REGISTRY = '172.17.0.1:5000'
         IMAGE_NAME = "${REGISTRY}/todo-app"
-        // Короткий хеш коммита
         COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
     }
 
@@ -32,7 +31,6 @@ pipeline {
             steps {
                 script {
 		    sh 'docker-compose down --volumes --remove-orphans || true'
-                    // Поднимаем БД через docker-compose и запускаем тесты в контейнере приложения
                     sh 'docker-compose run --rm app npm test'
                 }
             }
@@ -47,10 +45,13 @@ pipeline {
         }
 
         stage('Publish') {
+            when {
+                expression {
+                    sh(script: 'git describe --exact-match HEAD 2>/dev/null', returnStatus: true) == 0
+                }
+	    }	
             steps {
                 script {
-                    // Логинимся в registry (используем HTTP, если registry слушает HTTP)
-                    // Если registry требует HTTPS с самоподписанным сертификатом, замени http на https
                     docker.withRegistry("https://${REGISTRY}", 'registry-credentials') {
                         docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push()
                         docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push('latest')
@@ -62,7 +63,6 @@ pipeline {
 
     post {
         always {
-            // Очистка остановленных контейнеров, чтобы не занимать ресурсы
             sh 'docker-compose down --volumes --remove-orphans || true'
         }
     }
