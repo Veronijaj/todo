@@ -9,7 +9,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'http://host.docker.internal:3000/gogsadmin/todo.git',
+                    url: 'http://172.17.0.1:3000/gogsadmin/todo.git',
                     credentialsId: 'gogs-credentials'
             }
         }
