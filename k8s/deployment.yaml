@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-app
+  namespace: todo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: todo
+  template:
+    metadata:
+      labels:
+        app: todo
+    spec:
+      initContainers:
+      - name: migrate
+        image: 192.168.56.10:5000/todo-app:latest
+        imagePullPolicy: Always
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          echo "Waiting for DB..."
+          for i in $(seq 1 30); do
+            npx prisma db push --accept-data-loss && exit 0
+            echo "Attempt $i failed, retrying in 5s..."
+            sleep 5
+          done
+          exit 1
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: database-url
+        volumeMounts:
+        - name: prisma-tmp
+          mountPath: /app/node_modules/.prisma
+      containers:
+      - name: app
+        image: 192.168.56.10:5000/todo-app:latest
+        imagePullPolicy: Always
+        command: ["node"]
+        args: [".next/standalone/server.js"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: database-url
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: NODE_ENV
+        ports:
+        - containerPort: 3000
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 120
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 60
+          periodSeconds: 5
+          failureThreshold: 3
+          timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            cpu: 100m
+            memory: 512Mi
+      volumes:
+      - name: prisma-tmp
+        emptyDir: {}
+      imagePullSecrets:
+      - name: regcred
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
