@@ -1,21 +1,18 @@
 pipeline {
     agent any
-
     environment {
         REGISTRY = '172.17.0.1:5000'
         IMAGE_NAME = "${REGISTRY}/todo-app"
         COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
     }
-
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main', 
+                git branch: 'main',
                     url: 'http://host.docker.internal:3000/gogsadmin/todo.git',
                     credentialsId: 'gogs-credentials'
             }
         }
-
         stage('Lint') {
             steps {
                 script {
@@ -26,16 +23,14 @@ pipeline {
                 }
             }
         }
-
         stage('Test') {
             steps {
                 script {
-		    sh 'docker-compose down --volumes --remove-orphans || true'
+                    sh 'docker-compose down --volumes --remove-orphans || true'
                     sh 'docker-compose run --rm app npm test'
                 }
             }
         }
-
         stage('Build') {
             steps {
                 script {
@@ -43,13 +38,12 @@ pipeline {
                 }
             }
         }
-
         stage('Publish') {
             when {
                 expression {
                     sh(script: 'git describe --exact-match HEAD 2>/dev/null', returnStatus: true) == 0
                 }
-	    }	
+            }
             steps {
                 script {
                     docker.withRegistry("https://${REGISTRY}", 'registry-credentials') {
@@ -59,8 +53,33 @@ pipeline {
                 }
             }
         }
+        stage('Deploy') {
+            when {
+                expression {
+                    def tag = sh(script: 'git describe --exact-match HEAD 2>/dev/null || true', returnStdout: true).trim()
+                    return tag ==~ /^v\d+\.\d+\.\d+$/
+                }
+            }
+            steps {
+                script {
+                    def gitTag = sh(script: 'git describe --exact-match HEAD 2>/dev/null', returnStdout: true).trim()
+                    def k8sRegistry = '192.168.56.10:5000'
+                    sh """
+                        docker run --rm \
+                          -v /home/vagrant/.kube/config:/root/.kube/config \
+                          -v ${WORKSPACE}/helm:/chart \
+                          --network host \
+                          alpine/helm:3.14.0 \
+                          upgrade --install todo /chart \
+                          -f /chart/values-prod.yaml \
+                          -n todo \
+                          --set image.repository=${k8sRegistry}/todo-app \
+                          --set image.tag=${gitTag}
+                    """
+                }
+            }
+        }
     }
-
     post {
         always {
             sh 'docker-compose down --volumes --remove-orphans || true'

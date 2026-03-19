@@ -1,0 +1,31 @@
+image:
+  repository: 192.168.56.10:5000/todo-app
+  tag: latest
+
+replicaCount: 3
+
+app:
+  nodeEnv: production
+
+service:
+  nodePort: 30080
+
+ingress:
+  enabled: true
+  host: todo.local
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "50m"
+  limits:
+    memory: "512Mi"
+    cpu: "100m"
+
+postgres:
+  enabled: true
+  image: postgres:15
+  host: "10.99.67.52"
+  user: postgres
+  password: postgres
+  db: todo
