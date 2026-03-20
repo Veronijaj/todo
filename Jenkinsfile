@@ -11,6 +11,7 @@ pipeline {
                 git branch: 'main',
                     url: 'http://172.17.0.1:3000/gogsadmin/todo.git',
                     credentialsId: 'gogs-credentials'
+                sh 'git fetch --tags'
             }
         }
         stage('Lint') {
