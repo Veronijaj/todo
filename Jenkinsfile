@@ -71,7 +71,7 @@ pipeline {
                     sh """
                         docker run --rm \
                           -v /home/vagrant/.kube/config:/root/.kube/config \
-                          -v ${WORKSPACE}/helm:/chart \
+                          -v /var/lib/docker/volumes/jenkins_home/_data/workspace/todo-pipeline/helm:/chart \
                           --network host \
                           alpine/helm:3.14.0 \
                           upgrade --install todo /chart \
