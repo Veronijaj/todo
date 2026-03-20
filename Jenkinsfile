@@ -42,13 +42,16 @@ pipeline {
         stage('Publish') {
             when {
                 expression {
-                    sh(script: 'git describe --exact-match HEAD 2>/dev/null', returnStatus: true) == 0
+                    def tag = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
+                    return tag ==~ /^v\d+\.\d+\.\d+$/
                 }
             }
             steps {
                 script {
+                    def gitTag = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
                     docker.withRegistry("https://${REGISTRY}", 'registry-credentials') {
                         docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push()
+                        docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push(gitTag)
                         docker.image("${IMAGE_NAME}:${COMMIT_HASH}").push('latest')
                     }
                 }
@@ -57,13 +60,13 @@ pipeline {
         stage('Deploy') {
             when {
                 expression {
-                    def tag = sh(script: 'git describe --exact-match HEAD 2>/dev/null || true', returnStdout: true).trim()
+                    def tag = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
                     return tag ==~ /^v\d+\.\d+\.\d+$/
                 }
             }
             steps {
                 script {
-                    def gitTag = sh(script: 'git describe --exact-match HEAD 2>/dev/null', returnStdout: true).trim()
+                    def gitTag = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
                     def k8sRegistry = '192.168.56.10:5000'
                     sh """
                         docker run --rm \
