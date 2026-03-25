@@ -1,17 +1,11 @@
-# Prod overrides
 namespace: todo-prod
 replicaCount: 3
+image:
+  tag: latest
 config:
   NODE_ENV: "production"
 service:
   nodePort: 30080
-resources:
-  requests:
-    cpu: 50m
-    memory: 256Mi
-  limits:
-    cpu: 100m
-    memory: 512Mi
 postgres:
   resources:
     requests:
@@ -20,6 +14,16 @@ postgres:
     limits:
       cpu: 200m
       memory: 256Mi
+  storage:
+    hostPath: /var/lib/postgresql-data-prod
+app:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 100m
+      memory: 512Mi
 ingress:
   enabled: true
   host: todo.local

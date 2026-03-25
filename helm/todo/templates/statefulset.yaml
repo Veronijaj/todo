@@ -1,3 +1,4 @@
+{{- if .Values.postgres.enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -16,6 +17,10 @@ spec:
       labels:
         app: {{ .Release.Name }}-postgres
     spec:
+      {{- if .Values.postgres.nodeSelector }}
+      nodeSelector:
+        {{- toYaml .Values.postgres.nodeSelector | nindent 8 }}
+      {{- end }}
       containers:
         - name: postgres
           image: {{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}
@@ -38,15 +43,9 @@ spec:
             - name: data
               mountPath: /var/lib/postgresql/data
           livenessProbe:
-            exec:
-              command: ["pg_isready", "-U", "postgres"]
-            initialDelaySeconds: 30
-            periodSeconds: 10
+            {{- toYaml .Values.postgres.livenessProbe | nindent 12 }}
           readinessProbe:
-            exec:
-              command: ["pg_isready", "-U", "postgres"]
-            initialDelaySeconds: 5
-            periodSeconds: 5
+            {{- toYaml .Values.postgres.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.postgres.resources | nindent 12 }}
       volumes:
@@ -54,3 +53,19 @@ spec:
           hostPath:
             path: {{ .Values.postgres.storage.hostPath }}
             type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-postgres-svc
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "todo.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    app: {{ .Release.Name }}-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+{{- end }}

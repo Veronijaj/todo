@@ -1,17 +1,11 @@
-# Dev overrides
 namespace: todo-dev
 replicaCount: 1
+image:
+  tag: latest
 config:
   NODE_ENV: "development"
 service:
   nodePort: 30081
-resources:
-  requests:
-    cpu: 25m
-    memory: 128Mi
-  limits:
-    cpu: 50m
-    memory: 256Mi
 postgres:
   resources:
     requests:
@@ -20,5 +14,19 @@ postgres:
     limits:
       cpu: 100m
       memory: 128Mi
+  storage:
+    hostPath: /var/lib/postgresql-data-dev
+app:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      cpu: 50m
+      memory: 256Mi
+  livenessProbe:
+    initialDelaySeconds: 60
+  readinessProbe:
+    initialDelaySeconds: 30
 ingress:
   enabled: false
