@@ -1,0 +1,92 @@
+# Global settings
+namespace: todo
+
+# Application image
+image:
+  repository: 192.168.56.10:5000/todo-app
+  tag: latest
+  pullPolicy: Always
+
+# PostgreSQL image
+postgres:
+  image:
+    repository: postgres
+    tag: "15"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  storage:
+    hostPath: /var/lib/postgresql-data
+
+# Application replicas
+replicaCount: 1
+
+# Service
+service:
+  type: NodePort
+  port: 80
+  targetPort: 3000
+  nodePort: 30080
+
+# Ingress
+ingress:
+  enabled: false
+  host: todo.local
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+
+# ConfigMap
+config:
+  NODE_ENV: "production"
+
+# Secrets (will be created manually, not stored in Git)
+# We keep the template but with placeholder values
+secrets:
+  create: false  # Set to true if you want to create from values, but better create manually
+  databaseUrl: ""
+  postgresUser: ""
+  postgresPassword: ""
+
+# Image pull secrets
+imagePullSecrets:
+  - name: regcred
+
+# Probes
+livenessProbe:
+  httpGet:
+    path: /
+    port: 3000
+  initialDelaySeconds: 120
+  periodSeconds: 10
+  failureThreshold: 3
+  timeoutSeconds: 5
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: 3000
+  initialDelaySeconds: 60
+  periodSeconds: 5
+  failureThreshold: 3
+  timeoutSeconds: 5
+
+# Resources for application
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 100m
+    memory: 512Mi
+
+# Init container migration
+migration:
+  enabled: true
+  image: 192.168.56.10:5000/todo-app
+  tag: latest
+  pullPolicy: Always

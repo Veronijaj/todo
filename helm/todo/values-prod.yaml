@@ -1,0 +1,25 @@
+# Prod overrides
+namespace: todo-prod
+replicaCount: 3
+config:
+  NODE_ENV: "production"
+service:
+  nodePort: 30080
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 100m
+    memory: 512Mi
+postgres:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+ingress:
+  enabled: true
+  host: todo.local
