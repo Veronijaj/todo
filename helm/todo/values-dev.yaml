@@ -7,13 +7,21 @@ config:
 service:
   nodePort: 30081
 postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "15"
+  host: ""
+  user: postgres
+  password: postgres
+  db: todo
   resources:
     requests:
       cpu: 25m
-      memory: 64Mi
+      memory: 256Mi
     limits:
       cpu: 100m
-      memory: 128Mi
+      memory: 512Mi
   storage:
     hostPath: /var/lib/postgresql-data-dev
 app:
