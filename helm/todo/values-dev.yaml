@@ -1,7 +1,7 @@
 namespace: todo-dev
 replicaCount: 1
 image:
-  tag: v1.0.2
+  tag: v1.0.3
 config:
   NODE_ENV: "development"
 service:
