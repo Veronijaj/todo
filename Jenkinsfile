@@ -67,19 +67,20 @@ pipeline {
             steps {
                 script {
                     def gitTag = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
-                    def k8sRegistry = '192.168.56.10:5000'
-                    sh """
-                        docker run --rm \
-                          -v /home/vagrant/.kube/config:/root/.kube/config \
-                          -v /var/lib/docker/volumes/jenkins_home/_data/workspace/todo-pipeline/helm:/chart \
-                          --network host \
-                          alpine/helm:3.14.0 \
-                          upgrade --install todo /chart \
-                          -f /chart/values-prod.yaml \
-                          -n todo \
-                          --set image.repository=${k8sRegistry}/todo-app \
-                          --set image.tag=${gitTag}
-                    """
+                    withCredentials([usernamePassword(
+                        credentialsId: 'gogs-credentials',
+                        usernameVariable: 'GIT_USER',
+                        passwordVariable: 'GIT_PASS'
+                    )]) {
+                        sh """
+                            git config user.email "jenkins@ci.local"
+                            git config user.name "Jenkins"
+                            sed -i 's|^  tag:.*|  tag: ${gitTag}|' helm/values-prod.yaml
+                            git add helm/values-prod.yaml
+                            git commit -m "ci: update image.tag to ${gitTag} [skip ci]"
+                            git push http://${GIT_USER}:${GIT_PASS}@172.17.0.1:3000/gogsadmin/todo.git main
+                        """
+                    }
                 }
             }
         }
