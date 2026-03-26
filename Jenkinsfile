@@ -75,8 +75,8 @@ pipeline {
                         sh """
                             git config user.email "jenkins@ci.local"
                             git config user.name "Jenkins"
-                            sed -i 's|^  tag:.*|  tag: ${gitTag}|' helm/todo/values-dev.yaml
-                            git add helm/todo/values-dev.yaml
+                            sed -i 's|^  tag:.*|  tag: ${gitTag}|' helm/todo/values-prod.yaml
+                            git add helm/todo/values-prod.yaml
                             git commit -m "ci: update image.tag to ${gitTag} [skip ci]"
                             git push http://${GIT_USER}:${GIT_PASS}@172.17.0.1:3000/gogsadmin/todo.git main
                         """

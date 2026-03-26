@@ -5,15 +5,23 @@ image:
 config:
   NODE_ENV: "production"
 service:
-  nodePort: 30080
+  nodePort: 30082
 postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "15"
+  host: ""
+  user: postgres
+  password: postgres
+  db: todo
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       cpu: 200m
-      memory: 256Mi
+      memory: 512Mi
   storage:
     hostPath: /var/lib/postgresql-data-prod
 app:
