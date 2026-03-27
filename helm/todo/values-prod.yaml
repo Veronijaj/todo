@@ -37,6 +37,6 @@ ingress:
   host: todo.local
 secret:
   create: true
-  databaseUrl: "postgresql://postgres:postgres@todo-app-prod-postgres-svc:5432/todo?schema=public"
+  databaseUrl: "postgresql://postgres:postgres@10.244.0.102:5432/todo?schema=public"
   postgresUser: "postgres"
   postgresPassword: "postgres"
