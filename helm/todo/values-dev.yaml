@@ -38,3 +38,8 @@ app:
     initialDelaySeconds: 30
 ingress:
   enabled: false
+secret:
+  create: true
+  databaseUrl: "postgresql://postgres:postgres@todo-app-postgres-svc:5432/todo?schema=public"
+  postgresUser: "postgres"
+  postgresPassword: "postgres"
