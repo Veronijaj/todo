@@ -34,7 +34,7 @@ app:
       memory: 512Mi
 ingress:
   enabled: true
-  host: todo.local
+  host: todo-prod.local
 secret:
   create: true
   databaseUrl: "postgresql://postgres:postgres@10.244.0.135:5432/todo?schema=public"
